@@ -14,11 +14,14 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
-
-import static guru.qa.niffler.jupiter.extension.UsersQueueExtension.UserType.Type.*;
 
 public class UsersQueueExtension implements
     BeforeTestExecutionCallback,
@@ -27,11 +30,7 @@ public class UsersQueueExtension implements
 
   public static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(UsersQueueExtension.class);
 
-  public record StaticUser(String username,
-                           String password,
-                           String friend,
-                           String income,
-                           String outcome) {
+  public record StaticUser(String username, String password, String friend, String income, String outcome) {
   }
 
   private static final Queue<StaticUser> EMPTY_USERS = new ConcurrentLinkedQueue<>();
@@ -40,50 +39,49 @@ public class UsersQueueExtension implements
   private static final Queue<StaticUser> WITH_OUTCOME_REQUEST_USERS = new ConcurrentLinkedQueue<>();
 
   static {
-      EMPTY_USERS.add(new StaticUser("bee", "12345", null, null, null));
-      WITH_FRIEND_USERS.add(new StaticUser("duck", "12345", "dima", null, null));
-      WITH_INCOME_REQUEST_USERS.add(new StaticUser("dima", "12345", null, "bee", null));
-      WITH_OUTCOME_REQUEST_USERS.add(new StaticUser("barsik", "12345", null, null, "bill"));
+    EMPTY_USERS.add(new StaticUser("bee", "12345", null, null, null));
+    WITH_FRIEND_USERS.add(new StaticUser("duck", "12345", "dima", null, null));
+    WITH_INCOME_REQUEST_USERS.add(new StaticUser("dima", "12345", null, "bee", null));
+    WITH_OUTCOME_REQUEST_USERS.add(new StaticUser("barsik", "12345", null, null, "bill"));
   }
 
   @Target(ElementType.PARAMETER)
   @Retention(RetentionPolicy.RUNTIME)
   public @interface UserType {
-      Type value() default EMPTY;
+    Type value() default Type.EMPTY;
 
-      enum Type {
-          EMPTY, WITH_FRIEND, WITH_INCOME_REQUEST, WITH_OUTCOME_REQUEST
-      }
+    enum Type {
+      EMPTY, WITH_FRIEND, WITH_INCOME_REQUEST, WITH_OUTCOME_REQUEST
+    }
+
   }
 
   @SuppressWarnings("unchecked")
   @Override
   public void beforeTestExecution(ExtensionContext context) {
     Arrays.stream(context.getRequiredTestMethod().getParameters())
-        .filter(p -> AnnotationSupport.isAnnotated(p, UserType.class))
-        .findFirst()
+        .filter(p -> AnnotationSupport.isAnnotated(p, UserType.class) && p.getType().isAssignableFrom(StaticUser.class))
         .map(p -> p.getAnnotation(UserType.class))
-        .ifPresent(ut -> {
+        .forEach(ut -> {
           Optional<StaticUser> user = Optional.empty();
           StopWatch sw = StopWatch.createStarted();
           while (user.isEmpty() && sw.getTime(TimeUnit.SECONDS) < 30) {
-            StaticUser userCandidate = switch (ut.value()) {
-                case EMPTY -> EMPTY_USERS.poll();
-                case WITH_FRIEND -> WITH_FRIEND_USERS.poll();
-                case WITH_INCOME_REQUEST -> WITH_INCOME_REQUEST_USERS.poll();
-                case WITH_OUTCOME_REQUEST -> WITH_OUTCOME_REQUEST_USERS.poll();
+            user = switch (ut.value()) {
+              case EMPTY -> Optional.ofNullable(EMPTY_USERS.poll());
+              case WITH_FRIEND -> Optional.ofNullable(WITH_FRIEND_USERS.poll());
+              case WITH_INCOME_REQUEST -> Optional.ofNullable(WITH_INCOME_REQUEST_USERS.poll());
+              case WITH_OUTCOME_REQUEST -> Optional.ofNullable(WITH_OUTCOME_REQUEST_USERS.poll());
             };
-            user = Optional.ofNullable(userCandidate);
           }
           Allure.getLifecycle().updateTestCase(testCase ->
               testCase.setStart(new Date().getTime())
           );
           user.ifPresentOrElse(
-              u -> ((Map<UserType, StaticUser>) context.getStore(NAMESPACE)
-                      .getOrComputeIfAbsent(
-                              context.getUniqueId(),
-                              key -> new HashMap<>()
-                      )).put(ut, u),
+              u ->
+                  ((Map<UserType, StaticUser>) context.getStore(NAMESPACE).getOrComputeIfAbsent(
+                      context.getUniqueId(),
+                      key -> new HashMap<>()
+                  )).put(ut, u),
               () -> {
                 throw new IllegalStateException("Can`t obtain user after 30s.");
               }
@@ -92,19 +90,22 @@ public class UsersQueueExtension implements
   }
 
   @Override
+  @SuppressWarnings("unchecked")
   public void afterTestExecution(ExtensionContext context) {
-      @SuppressWarnings("unchecked")
-      Map<UserType, StaticUser> map = context.getStore(NAMESPACE).get(
-          context.getUniqueId(),
-          Map.class
-      );
+    Map<UserType, StaticUser> map = context.getStore(NAMESPACE).get(
+        context.getUniqueId(),
+        Map.class
+    );
+    if (map != null) {
       for (Map.Entry<UserType, StaticUser> e : map.entrySet()) {
-        StaticUser user = e.getValue();
-        if (user.friend() != null) WITH_FRIEND_USERS.add(user);
-        else if (user.income() != null) WITH_INCOME_REQUEST_USERS.add(user);
-        else if (user.outcome() != null) WITH_OUTCOME_REQUEST_USERS.add(user);
-        else EMPTY_USERS.add(user);
+        switch (e.getKey().value()) {
+          case EMPTY -> EMPTY_USERS.add(e.getValue());
+          case WITH_FRIEND -> WITH_FRIEND_USERS.add(e.getValue());
+          case WITH_INCOME_REQUEST -> WITH_INCOME_REQUEST_USERS.add(e.getValue());
+          case WITH_OUTCOME_REQUEST -> WITH_OUTCOME_REQUEST_USERS.add(e.getValue());
+        }
       }
+    }
   }
 
   @Override
@@ -114,13 +115,10 @@ public class UsersQueueExtension implements
   }
 
   @Override
-  @SuppressWarnings("unchecked")
   public StaticUser resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
-      Map<UserType, StaticUser> map = extensionContext.getStore(NAMESPACE).get(extensionContext.getUniqueId(), Map.class);
-      UserType userType = parameterContext.getParameter().getAnnotation(UserType.class);
-      if (map == null || !map.containsKey(userType)) {
-          throw new ParameterResolutionException("No user found for type: " + userType);
-      }
-      return map.get(userType);
+    return (StaticUser) extensionContext.getStore(NAMESPACE).get(extensionContext.getUniqueId(), Map.class)
+        .get(
+            AnnotationSupport.findAnnotation(parameterContext.getParameter(), UserType.class).get()
+        );
   }
 }
