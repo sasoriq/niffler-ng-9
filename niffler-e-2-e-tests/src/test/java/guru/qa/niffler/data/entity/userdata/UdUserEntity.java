@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Getter
 @Setter
-public class UserEntity implements Serializable {
+public class UdUserEntity implements Serializable {
   private UUID id;
   private String username;
   private CurrencyValues currency;
@@ -20,8 +20,8 @@ public class UserEntity implements Serializable {
   private byte[] photo;
   private byte[] photoSmall;
 
-  public static UserEntity fromJson(UserJson json) {
-    UserEntity ue = new UserEntity();
+  public static UdUserEntity fromJson(UserJson json) {
+    UdUserEntity ue = new UdUserEntity();
     ue.setId(json.id());
     ue.setUsername(json.username());
     ue.setCurrency(json.currency());

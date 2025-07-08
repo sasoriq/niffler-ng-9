@@ -1,15 +1,15 @@
 package guru.qa.niffler.data.dao;
 
-import guru.qa.niffler.data.entity.auth.UserEntity;
+import guru.qa.niffler.data.entity.auth.AuthUserEntity;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface AuthUserDao {
-    UserEntity create(UserEntity authUser);
+    AuthUserEntity create(AuthUserEntity authUser);
 
-    Optional<UserEntity> findById(UUID id);
+    Optional<AuthUserEntity> findById(UUID id);
 
-    List<UserEntity> findAll();
+    List<AuthUserEntity> findAll();
 }
