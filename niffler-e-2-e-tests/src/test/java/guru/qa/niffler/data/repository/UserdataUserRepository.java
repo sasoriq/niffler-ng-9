@@ -14,6 +14,8 @@ public interface UserdataUserRepository {
 
     List<UdUserEntity> findAll();
 
+    Optional<UdUserEntity> findByUsername(String username);
+
     void addIncomeInvitation(UdUserEntity requester, UdUserEntity addressee);
 
     void addOutcomeInvitation(UdUserEntity requester, UdUserEntity addressee);
