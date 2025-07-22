@@ -16,57 +16,44 @@ import static guru.qa.niffler.data.tpl.Connections.holder;
 
 public class AuthAuthorityDaoJdbc implements AuthAuthorityDao {
 
-    private static final Config CFG = Config.getInstance();
+  private static final Config CFG = Config.getInstance();
+  private static final String URL = CFG.authJdbcUrl();
 
-    @Override
-    public void create(AuthorityEntity[] authorities) {
-        try (PreparedStatement ps = holder(CFG.authJdbcUrl()).connection().prepareStatement(
-                "INSERT INTO \"authority\" (user_id, authority)"
-                + "VALUES (?, ?)",
-                PreparedStatement.RETURN_GENERATED_KEYS
-        )) {
-            for (AuthorityEntity authority : authorities) {
-                ps.setObject(1, authority.getUserId());
-                ps.setString(2, authority.getAuthority().name());
-                ps.addBatch();
-            }
-
-            ps.executeBatch();
-
-            try (ResultSet rs = ps.getGeneratedKeys()) {
-                if (!rs.isBeforeFirst()) {
-                    throw new SQLException("Can`t find id in ResultSet");
-                }
-                int i = 0;
-                while (rs.next()) {
-                    authorities[i].setId(rs.getObject("id", UUID.class));
-                    i++;
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+  @Override
+  public void create(AuthorityEntity... authority) {
+    try (PreparedStatement ps = holder(URL).connection().prepareStatement(
+        "INSERT INTO \"authority\" (user_id, authority) VALUES (?, ?)",
+        PreparedStatement.RETURN_GENERATED_KEYS)) {
+      for (AuthorityEntity a : authority) {
+        ps.setObject(1, a.getUser().getId());
+        ps.setString(2, a.getAuthority().name());
+        ps.addBatch();
+        ps.clearParameters();
+      }
+      ps.executeBatch();
+    } catch (SQLException e) {
+      throw new RuntimeException(e);
     }
+  }
 
-    @Override
-    public List<AuthorityEntity> findAll() {
-        try (PreparedStatement ps = holder(CFG.authJdbcUrl()).connection().prepareStatement(
-                "SELECT * from \"authority\""
-        )) {
-        ps.execute();
-        List<AuthorityEntity> result = new ArrayList<>();
-        try (ResultSet rs = ps.getResultSet()) {
-            while (rs.next()) {
-                AuthorityEntity ae = new AuthorityEntity();
-                ae.setId(rs.getObject("id", UUID.class));
-                ae.setUserId(rs.getObject("user_id", UUID.class));
-                ae.setAuthority(Authority.valueOf(rs.getString("authority")));
-                result.add(ae);
-            }
+  @Override
+  public List<AuthorityEntity> findAll() {
+    try (PreparedStatement ps = holder(URL).connection().prepareStatement(
+        "SELECT * FROM \"authority\"")) {
+      ps.execute();
+      List<AuthorityEntity> result = new ArrayList<>();
+      try (ResultSet rs = ps.getResultSet()) {
+        while (rs.next()) {
+          AuthorityEntity ae = new AuthorityEntity();
+          ae.setId(rs.getObject("id", UUID.class));
+//          ae.setUserId(rs.getObject("user_id", UUID.class));
+          ae.setAuthority(Authority.valueOf(rs.getString("authority")));
+          result.add(ae);
         }
-        return result;
-        } catch (SQLException e) {
-                throw new RuntimeException(e);
-          }
+      }
+      return result;
+    } catch (SQLException e) {
+      throw new RuntimeException(e);
     }
+  }
 }
