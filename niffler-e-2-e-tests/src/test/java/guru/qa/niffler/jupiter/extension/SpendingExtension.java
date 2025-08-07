@@ -2,12 +2,15 @@ package guru.qa.niffler.jupiter.extension;
 
 import guru.qa.niffler.api.SpendApiClient;
 import guru.qa.niffler.jupiter.annotation.Spending;
+import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.model.CategoryJson;
 import guru.qa.niffler.model.SpendJson;
 import org.junit.jupiter.api.extension.*;
 import org.junit.platform.commons.support.AnnotationSupport;
 
 import java.util.Date;
+
+import static guru.qa.niffler.jupiter.extension.TestMethodContextExtension.context;
 
 public class SpendingExtension implements BeforeEachCallback, ParameterResolver {
 
@@ -19,22 +22,26 @@ public class SpendingExtension implements BeforeEachCallback, ParameterResolver 
   public void beforeEach(ExtensionContext context) {
     AnnotationSupport.findAnnotation(
         context.getRequiredTestMethod(),
-        Spending.class
+        User.class
     ).ifPresent(
-        anno -> {
+        user -> {
+          Spending[] spendings = user.spendings();
+          if (spendings.length == 0) return;
+
+          Spending anno = spendings[0];
           SpendJson spendJson = new SpendJson(
               null,
               new Date(),
               new CategoryJson(
                   null,
                   anno.category(),
-                  anno.username(),
+                  anno.username().isEmpty() ? user.username() : anno.username(),
                   false
               ),
               anno.currency(),
               anno.amount(),
               anno.description(),
-              anno.username()
+              anno.username().isEmpty() ? user.username() : anno.username()
           );
           context.getStore(NAMESPACE).put(
               context.getUniqueId(),
@@ -46,7 +53,13 @@ public class SpendingExtension implements BeforeEachCallback, ParameterResolver 
 
   @Override
   public SpendJson resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
-    return extensionContext.getStore(NAMESPACE).get(extensionContext.getUniqueId(), SpendJson.class);
+    return createdSpending();
+  }
+
+  public static SpendJson createdSpending() {
+    final ExtensionContext methodContext = context();
+    return methodContext.getStore(NAMESPACE)
+        .get(methodContext.getUniqueId(), SpendJson.class);
   }
 
   @Override
