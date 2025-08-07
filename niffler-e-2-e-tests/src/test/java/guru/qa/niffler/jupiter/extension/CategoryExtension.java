@@ -11,8 +11,10 @@ import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.platform.commons.support.AnnotationSupport;
+import utils.RandomDataUtils;
 
 import static guru.qa.niffler.jupiter.extension.TestMethodContextExtension.context;
+import static utils.RandomDataUtils.randomCategoryName;
 
 public class CategoryExtension implements
     BeforeEachCallback,
@@ -30,7 +32,7 @@ public class CategoryExtension implements
         .ifPresent(anno -> {
           CategoryJson category = new CategoryJson(
               null,
-              faker.animal().name(),
+              randomCategoryName(),
               anno.username(),
               anno.archived()
           );

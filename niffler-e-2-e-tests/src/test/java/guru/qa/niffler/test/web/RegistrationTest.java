@@ -5,12 +5,15 @@ import guru.qa.niffler.config.Config;
 import guru.qa.niffler.jupiter.annotation.meta.WebTest;
 import guru.qa.niffler.page.LoginPage;
 import org.junit.jupiter.api.Test;
+import utils.RandomDataUtils;
+
+import static utils.RandomDataUtils.randomUsername;
 
 @WebTest
 public class RegistrationTest {
 
     private static final Config CFG = Config.getInstance();
-    private static final String NEW_USERNAME = "username_" + System.currentTimeMillis();
+    private static final String NEW_USERNAME = randomUsername();
     private static final String EXISTING_USERNAME = "tinki";
     private static final String CORRECT_PASSWORD = "12345";
     private static final String WRONG_PASSWORD = "54321";
