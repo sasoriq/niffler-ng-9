@@ -2,6 +2,7 @@ package guru.qa.niffler.test.web;
 
 import com.codeborne.selenide.Selenide;
 import guru.qa.niffler.config.Config;
+import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.jupiter.extension.BrowserExtension;
 import guru.qa.niffler.jupiter.annotation.Category;
 import guru.qa.niffler.model.CategoryJson;
@@ -14,11 +15,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 public class ProfileTest {
 
     private static final Config CFG = Config.getInstance();
+    private static final String CORRECT_USERNAME = "vikotoed";
     private static final String CORRECT_PASSWORD = "425928155";
 
-    @Category(
-            username = "vikotoed",
+    @User(
+        username = CORRECT_USERNAME,
+        categories = @Category(
             archived = true
+        )
     )
     @Test
     void archivedCategoryShouldPresentInCategoriesList(CategoryJson categoryJson) {
@@ -39,8 +43,9 @@ public class ProfileTest {
                 .checkArchivedCategoryVisible(categoryJson.name());
     }
 
-    @Category(
-            username = "vikotoed"
+    @User(
+            username = CORRECT_USERNAME,
+            categories = @Category()
     )
     @Test
     void activeCategoryShouldPresentInCategoriesList(CategoryJson categoryJson) {

@@ -1,8 +1,8 @@
 package guru.qa.niffler.jupiter.extension;
 
-import com.github.javafaker.Faker;
 import guru.qa.niffler.api.SpendApiClient;
 import guru.qa.niffler.jupiter.annotation.Category;
+import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.model.CategoryJson;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -25,12 +25,16 @@ public class CategoryExtension implements
 
   @Override
   public void beforeEach(ExtensionContext context)  {
-    AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), Category.class)
-        .ifPresent(anno -> {
+    AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), User.class)
+        .ifPresent(user -> {
+          Category[] categories = user.categories();
+          if (categories.length == 0) return;
+
+          Category anno = categories[0];
           CategoryJson category = new CategoryJson(
               null,
               randomCategoryName(),
-              anno.username(),
+              anno.username().isEmpty() ? user.username() : anno.username(),
               anno.archived()
           );
 
@@ -55,6 +59,8 @@ public class CategoryExtension implements
   @Override
   public void afterTestExecution(ExtensionContext context) {
     CategoryJson category = context.getStore(NAMESPACE).get(context.getUniqueId(), CategoryJson.class);
+    if (category == null) return;
+
     if (!category.archived()) {
       category = new CategoryJson(
           category.id(),

@@ -2,6 +2,7 @@ package guru.qa.niffler.jupiter.extension;
 
 import guru.qa.niffler.api.SpendApiClient;
 import guru.qa.niffler.jupiter.annotation.Spending;
+import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.model.CategoryJson;
 import guru.qa.niffler.model.SpendJson;
 import org.junit.jupiter.api.extension.*;
@@ -21,22 +22,26 @@ public class SpendingExtension implements BeforeEachCallback, ParameterResolver 
   public void beforeEach(ExtensionContext context) {
     AnnotationSupport.findAnnotation(
         context.getRequiredTestMethod(),
-        Spending.class
+        User.class
     ).ifPresent(
-        anno -> {
+        user -> {
+          Spending[] spendings = user.spendings();
+          if (spendings.length == 0) return;
+
+          Spending anno = spendings[0];
           SpendJson spendJson = new SpendJson(
               null,
               new Date(),
               new CategoryJson(
                   null,
                   anno.category(),
-                  anno.username(),
+                  anno.username().isEmpty() ? user.username() : anno.username(),
                   false
               ),
               anno.currency(),
               anno.amount(),
               anno.description(),
-              anno.username()
+              anno.username().isEmpty() ? user.username() : anno.username()
           );
           context.getStore(NAMESPACE).put(
               context.getUniqueId(),
