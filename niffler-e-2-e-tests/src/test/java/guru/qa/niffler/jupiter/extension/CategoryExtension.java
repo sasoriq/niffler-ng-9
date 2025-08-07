@@ -11,7 +11,6 @@ import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.platform.commons.support.AnnotationSupport;
-import utils.RandomDataUtils;
 
 import static guru.qa.niffler.jupiter.extension.TestMethodContextExtension.context;
 import static utils.RandomDataUtils.randomCategoryName;
@@ -22,8 +21,6 @@ public class CategoryExtension implements
     ParameterResolver {
 
   public static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(CategoryExtension.class);
-  private static final Faker faker = new Faker();
-
   private final SpendApiClient spendApiClient = new SpendApiClient();
 
   @Override
