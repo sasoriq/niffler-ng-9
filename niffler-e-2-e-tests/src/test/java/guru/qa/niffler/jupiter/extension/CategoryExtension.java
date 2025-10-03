@@ -1,9 +1,12 @@
 package guru.qa.niffler.jupiter.extension;
 
 import com.github.javafaker.Faker;
+import com.github.jknack.handlebars.internal.lang3.ArrayUtils;
 import guru.qa.niffler.api.SpendApiClient;
 import guru.qa.niffler.jupiter.annotation.Category;
+import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.model.CategoryJson;
+import guru.qa.niffler.service.SpendDbClient;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -21,35 +24,39 @@ public class CategoryExtension implements
     ParameterResolver {
 
   public static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(CategoryExtension.class);
-  private final SpendApiClient spendApiClient = new SpendApiClient();
+  private final SpendDbClient spendDbClient = new SpendDbClient();
 
   @Override
   public void beforeEach(ExtensionContext context)  {
-    AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), Category.class)
-        .ifPresent(anno -> {
-          CategoryJson category = new CategoryJson(
-              null,
-              randomCategoryName(),
-              anno.username(),
-              anno.archived()
-          );
+      AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), User.class)
+              .ifPresent(userAnno -> {
+                  if (ArrayUtils.isNotEmpty(userAnno.categories())) {
+                      Category categoryAnno = userAnno.categories()[0];
+                      CategoryJson category = new CategoryJson(
+                              null,
+                              randomCategoryName(),
+                              userAnno.username(),
+                              false
+                      );
 
-          CategoryJson created = spendApiClient.createCategory(category);
-          if (anno.archived()) {
-            CategoryJson archivedCategory = new CategoryJson(
-                created.id(),
-                created.name(),
-                created.username(),
-                true
-            );
-            spendApiClient.updateCategory(archivedCategory);
-          }
+                      CategoryJson created = spendDbClient.createCategory(category);
+                      if (categoryAnno.archived()) {
+                          CategoryJson archivedCategory = new CategoryJson(
+                                  created.id(),
+                                  created.name(),
+                                  created.username(),
+                                  true
+                          );
+                          spendDbClient.updateCategory(archivedCategory);
+                          created = archivedCategory;
+                      }
 
-          context.getStore(NAMESPACE).put(
-              context.getUniqueId(),
-              created
-          );
-        });
+                      context.getStore(NAMESPACE).put(
+                              context.getUniqueId(),
+                              created
+                      );
+                  }
+              });
   }
 
   @Override
@@ -62,7 +69,7 @@ public class CategoryExtension implements
           category.username(),
           true
       );
-      spendApiClient.updateCategory(category);
+      spendDbClient.updateCategory(category);
     }
   }
 

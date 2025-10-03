@@ -23,6 +23,8 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 
+import static guru.qa.niffler.jupiter.extension.UsersQueueExtension.UserType.Type.WITH_FRIEND;
+
 public class UsersQueueExtension implements
     BeforeTestExecutionCallback,
     AfterTestExecutionCallback,
@@ -66,12 +68,7 @@ public class UsersQueueExtension implements
           Optional<StaticUser> user = Optional.empty();
           StopWatch sw = StopWatch.createStarted();
           while (user.isEmpty() && sw.getTime(TimeUnit.SECONDS) < 30) {
-            user = switch (ut.value()) {
-              case EMPTY -> Optional.ofNullable(EMPTY_USERS.poll());
-              case WITH_FRIEND -> Optional.ofNullable(WITH_FRIEND_USERS.poll());
-              case WITH_INCOME_REQUEST -> Optional.ofNullable(WITH_INCOME_REQUEST_USERS.poll());
-              case WITH_OUTCOME_REQUEST -> Optional.ofNullable(WITH_OUTCOME_REQUEST_USERS.poll());
-            };
+            user = pollUserByType(ut);
           }
           Allure.getLifecycle().updateTestCase(testCase ->
               testCase.setStart(new Date().getTime())
@@ -98,12 +95,7 @@ public class UsersQueueExtension implements
     );
     if (map != null) {
       for (Map.Entry<UserType, StaticUser> e : map.entrySet()) {
-        switch (e.getKey().value()) {
-          case EMPTY -> EMPTY_USERS.add(e.getValue());
-          case WITH_FRIEND -> WITH_FRIEND_USERS.add(e.getValue());
-          case WITH_INCOME_REQUEST -> WITH_INCOME_REQUEST_USERS.add(e.getValue());
-          case WITH_OUTCOME_REQUEST -> WITH_OUTCOME_REQUEST_USERS.add(e.getValue());
-        }
+         addUserByType(e.getKey(), e.getValue());
       }
     }
   }
@@ -120,5 +112,23 @@ public class UsersQueueExtension implements
         .get(
             AnnotationSupport.findAnnotation(parameterContext.getParameter(), UserType.class).get()
         );
+  }
+
+  private Optional<StaticUser> pollUserByType(UserType type) {
+    return switch (type.value()) {
+      case EMPTY -> Optional.ofNullable(EMPTY_USERS.poll());
+      case WITH_FRIEND -> Optional.ofNullable(WITH_FRIEND_USERS.poll());
+      case WITH_INCOME_REQUEST -> Optional.ofNullable(WITH_INCOME_REQUEST_USERS.poll());
+      case WITH_OUTCOME_REQUEST -> Optional.ofNullable(WITH_OUTCOME_REQUEST_USERS.poll());
+    };
+  }
+
+  private void addUserByType(UserType type, StaticUser user) {
+    switch (type.value()) {
+      case EMPTY -> EMPTY_USERS.add(user);
+      case WITH_FRIEND -> WITH_FRIEND_USERS.add(user);
+      case WITH_INCOME_REQUEST -> WITH_INCOME_REQUEST_USERS.add(user);
+      case WITH_OUTCOME_REQUEST -> WITH_OUTCOME_REQUEST_USERS.add(user);
+    }
   }
 }

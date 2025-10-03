@@ -32,8 +32,9 @@ public class LoginPage {
   }
 
   public void checkErrorBadCredentials() {
-    formError.should(visible);
-    formError.shouldHave(text(ERROR_BAD_CREDENTIALS));
+    formError
+      .should(visible)
+      .shouldHave(text(ERROR_BAD_CREDENTIALS));
   }
 
   public RegisterPage createNewAccount() {
