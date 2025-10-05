@@ -4,7 +4,6 @@ import guru.qa.niffler.config.Config;
 import guru.qa.niffler.data.dao.CategoryDao;
 import guru.qa.niffler.data.entity.spend.CategoryEntity;
 
-import javax.swing.plaf.nimbus.State;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -75,26 +74,10 @@ public class CategoryDaoJdbc implements CategoryDao {
     } catch (SQLException e) {
       throw new RuntimeException(e);
     }
-      try (PreparedStatement ps = connection.prepareStatement(
-          "SELECT * FROM category WHERE id = ?"
-      )) {
-        ps.setObject(1, id);
-        ps.execute();
-        try (ResultSet rs = ps.getResultSet()) {
-          if (rs.next()) {
-            CategoryEntity ce = mapCategory(rs);
-            return Optional.of(ce);
-          } else {
-            return Optional.empty();
-          }
-        }
-      }
-    }
   }
 
   @Override
   public Optional<CategoryEntity> findCategoryByUsernameAndCategoryName(String username, String categoryName) {
-    try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
               "SELECT * FROM category WHERE username = ? AND name = ?"
       )) {
@@ -109,15 +92,13 @@ public class CategoryDaoJdbc implements CategoryDao {
             return Optional.empty();
           }
         }
+      } catch (SQLException e) {
+          throw new RuntimeException(e);
       }
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
-    }
   }
 
   @Override
   public List<CategoryEntity> findAllByUsername(String username) {
-    try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
               "SELECT * FROM category WHERE username = ?"
       )) {
@@ -130,29 +111,25 @@ public class CategoryDaoJdbc implements CategoryDao {
           }
           return result;
         }
+      } catch (SQLException e) {
+        throw new RuntimeException(e);
       }
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
-    }
   }
 
   @Override
   public void deleteCategory(CategoryEntity category) {
-    try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
               "DELETE FROM category WHERE id = ? "
       )) {
         ps.setObject(1, category.getId());
         ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException(e);
       }
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
-    }
   }
 
   @Override
   public void updateCategory(CategoryEntity category) {
-    try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
               "UPDATE category SET username = ?, name = ?, archived = ? WHERE id = ?"
       )) {
@@ -162,10 +139,9 @@ public class CategoryDaoJdbc implements CategoryDao {
         ps.setObject(4, category.getId());
 
         ps.executeUpdate();
+      } catch (SQLException e) {
+        throw new RuntimeException(e);
       }
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
-    }
   }
 
   private CategoryEntity mapCategory(ResultSet rs) throws SQLException {

@@ -5,6 +5,7 @@ import guru.qa.niffler.data.dao.impl.CategoryDaoJdbc;
 import guru.qa.niffler.data.dao.impl.SpendDaoJdbc;
 import guru.qa.niffler.data.entity.spend.CategoryEntity;
 import guru.qa.niffler.data.entity.spend.SpendEntity;
+import guru.qa.niffler.model.CategoryJson;
 import guru.qa.niffler.model.SpendJson;
 
 import static guru.qa.niffler.data.Databases.transaction;
@@ -30,14 +31,20 @@ public class SpendDbClient {
   }
 
   public CategoryJson createCategory(CategoryJson category) {
-    CategoryEntity categoryEntity = CategoryEntity.fromJson(category);
-    return CategoryJson.fromEntity(
-            categoryDao.create(categoryEntity)
+    return transaction(connection -> {
+        CategoryEntity categoryEntity = CategoryEntity.fromJson(category);
+        return CategoryJson.fromEntity(new CategoryDaoJdbc(connection).create(categoryEntity));
+            },
+            CFG.spendJdbcUrl()
     );
   }
 
   public void updateCategory(CategoryJson category) {
-    CategoryEntity categoryEntity = CategoryEntity.fromJson(category);
-    categoryDao.updateCategory(categoryEntity);
+    transaction(connection -> {
+        CategoryEntity categoryEntity = CategoryEntity.fromJson(category);
+        new CategoryDaoJdbc(connection).updateCategory(categoryEntity);
+            },
+            CFG.spendJdbcUrl()
+    );
   }
 }

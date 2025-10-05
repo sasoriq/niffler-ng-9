@@ -58,7 +58,6 @@ public class SpendDaoJdbc implements SpendDao {
 
   @Override
   public Optional<SpendEntity> findSpendById(UUID id) {
-    try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
               "SELECT * FROM spend WHERE id = ? "
       )) {
@@ -73,15 +72,13 @@ public class SpendDaoJdbc implements SpendDao {
             return Optional.empty();
           }
         }
+      } catch (SQLException e) {
+        throw new RuntimeException(e);
       }
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
-    }
   }
 
   @Override
   public List<SpendEntity> findAllByUsername(String username) {
-    try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
               "SELECT * FROM spend WHERE username = ? "
       )) {
@@ -95,23 +92,20 @@ public class SpendDaoJdbc implements SpendDao {
           }
           return result;
         }
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
+      } catch (SQLException e) {
+        throw new RuntimeException(e);
     }
   }
 
   @Override
   public void deleteSpend(SpendEntity spend) {
-    try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
               "DELETE FROM spend WHERE id = ? "
       )) {
         ps.setObject(1, spend.getId());
         ps.executeUpdate();
-      }
-    } catch (SQLException e) {
-      throw new RuntimeException(e);
+      } catch (SQLException e) {
+        throw new RuntimeException(e);
     }
   }
 
