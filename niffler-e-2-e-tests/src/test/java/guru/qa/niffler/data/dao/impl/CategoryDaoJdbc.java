@@ -53,7 +53,7 @@ public class CategoryDaoJdbc implements CategoryDao {
   }
 
   @Override
-  public Optional<CategoryEntity> findCategoryById(UUID id) throws SQLException {
+  public Optional<CategoryEntity> findCategoryById(UUID id) {
     try (PreparedStatement ps = connection.prepareStatement(
         "SELECT * FROM category WHERE id = ?"
     )) {
