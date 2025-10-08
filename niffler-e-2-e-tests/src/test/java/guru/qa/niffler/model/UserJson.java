@@ -21,11 +21,11 @@ public record UserJson(
         @JsonProperty("photo")
         byte[] photo,
         @JsonProperty("photoSmall")
-        byte[] photoSmall
- //       @JsonProperty("friendshipStatus")
- //       FriendshipStatus friendshipStatus
+        byte[] photoSmall,
+        @JsonProperty("friendshipStatus")
+        FriendshipStatus friendshipStatus
 ) {
-     public static UserJson fromEntity(UserEntity entity) {
+     public static UserJson fromEntity(UserEntity entity, FriendshipStatus friendshipStatus) {
          return new UserJson(
                  entity.getId(),
                  entity.getUsername(),
@@ -34,7 +34,8 @@ public record UserJson(
                  entity.getFullName(),
                  entity.getCurrency(),
                  entity.getPhoto(),
-                 entity.getPhotoSmall()
+                 entity.getPhotoSmall(),
+                 friendshipStatus
          );
      }
 }

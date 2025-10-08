@@ -14,8 +14,6 @@ import java.util.UUID;
 
 public class AuthAuthorityDaoJdbc implements AuthAuthorityDao {
 
-    private static final Config CFG = Config.getInstance();
-
     private final Connection connection;
 
     public AuthAuthorityDaoJdbc(Connection connection) {
@@ -48,29 +46,6 @@ public class AuthAuthorityDaoJdbc implements AuthAuthorityDao {
                 }
             }
             return authorities;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public Optional<AuthorityEntity> findById(UUID id) {
-        try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT * FROM \"authority\" WHERE id = ?"
-        )) {
-            ps.setObject(1, id);
-            ps.execute();
-            try (ResultSet rs = ps.getResultSet()) {
-                if (rs.next()) {
-                    AuthorityEntity ae = new AuthorityEntity();
-                    ae.setId(rs.getObject("id", UUID.class));
-                    ae.setUserId(rs.getObject("user_id", UUID.class));
-                    ae.setAuthority(Authority.valueOf(rs.getString("authority")));
-                    return Optional.of(ae);
-                } else {
-                    return Optional.empty();
-                }
-            }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

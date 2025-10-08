@@ -7,6 +7,4 @@ import java.util.UUID;
 
 public interface AuthAuthorityDao {
     AuthorityEntity[] create(AuthorityEntity[] authorities);
-
-    Optional<AuthorityEntity> findById(UUID id);
 }
