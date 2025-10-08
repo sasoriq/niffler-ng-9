@@ -22,6 +22,7 @@ public class Databases {
 
   private static final Map<String, DataSource> dataSources = new ConcurrentHashMap<>();
   private static final Map<Long, Map<String, Connection>> threadConnections = new ConcurrentHashMap<>();
+  private static final int ISOLATION_LEVEL = Connection.TRANSACTION_READ_COMMITTED;
 
   public record XaFunction<T>(Function<Connection, T> function, String jdbcUrl) {
   }
@@ -30,9 +31,14 @@ public class Databases {
   }
 
   public static <T> T transaction(Function<Connection, T> function, String jdbcUrl) {
+    return transaction(function, jdbcUrl, ISOLATION_LEVEL);
+  }
+
+  public static <T> T transaction(Function<Connection, T> function, String jdbcUrl, Integer isolationLevel) {
     Connection connection = null;
     try {
       connection = connection(jdbcUrl);
+      connection.setTransactionIsolation(isolationLevel);
       connection.setAutoCommit(false);
       T result = function.apply(connection);
       connection.commit();
@@ -51,13 +57,21 @@ public class Databases {
     }
   }
 
+  @SafeVarargs
   public static <T> T xaTransaction(XaFunction<T>... actions) {
+    return xaTransaction(ISOLATION_LEVEL, actions);
+  }
+
+  public static <T> T xaTransaction(Integer isolationLevel, XaFunction<T>... actions) {
     UserTransaction ut = new UserTransactionImp();
     try {
       ut.begin();
       T result = null;
       for (XaFunction<T> action : actions) {
+        Connection connection = connection(action.jdbcUrl);
+        connection.setTransactionIsolation(isolationLevel);
         result = action.function.apply(connection(action.jdbcUrl));
+        connection.close();
       }
       ut.commit();
       return result;
@@ -71,11 +85,15 @@ public class Databases {
     }
   }
 
-
   public static void transaction(Consumer<Connection> consumer, String jdbcUrl) {
+    transaction(consumer, jdbcUrl, ISOLATION_LEVEL);
+  }
+
+  public static void transaction(Consumer<Connection> consumer, String jdbcUrl, Integer isolationLevel) {
     Connection connection = null;
     try {
       connection = connection(jdbcUrl);
+      connection.setTransactionIsolation(isolationLevel);
       connection.setAutoCommit(false);
       consumer.accept(connection);
       connection.commit();
@@ -94,11 +112,18 @@ public class Databases {
   }
 
   public static void xaTransaction(XaConsumer... actions) {
+    xaTransaction(ISOLATION_LEVEL, actions);
+  }
+
+  public static void xaTransaction(Integer isolationLevel, XaConsumer... actions) {
     UserTransaction ut = new UserTransactionImp();
     try {
       ut.begin();
       for (XaConsumer action : actions) {
+        Connection connection = connection(action.jdbcUrl);
+        connection.setTransactionIsolation(isolationLevel);
         action.function.accept(connection(action.jdbcUrl));
+        connection.close();
       }
       ut.commit();
     } catch (Exception e) {

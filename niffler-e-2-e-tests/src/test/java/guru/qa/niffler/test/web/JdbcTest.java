@@ -3,6 +3,8 @@ package guru.qa.niffler.test.web;
 import guru.qa.niffler.model.CategoryJson;
 import guru.qa.niffler.model.CurrencyValues;
 import guru.qa.niffler.model.SpendJson;
+import guru.qa.niffler.model.UserJson;
+import guru.qa.niffler.service.AuthUserDbClient;
 import guru.qa.niffler.service.SpendDbClient;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -34,5 +36,25 @@ public class JdbcTest {
     );
 
     System.out.println(spend);
+  }
+
+  @Test
+    void userTest() {
+      AuthUserDbClient authUserDbClient = new AuthUserDbClient();
+
+      UserJson user = authUserDbClient.createUser(
+              new UserJson(
+                     null,
+                     "duck",
+                      "cat-user",
+                      "catovich",
+                      "catov",
+                      CurrencyValues.RUB,
+                      null,
+                      null
+              )
+      );
+
+      System.out.println(user);
   }
 }
