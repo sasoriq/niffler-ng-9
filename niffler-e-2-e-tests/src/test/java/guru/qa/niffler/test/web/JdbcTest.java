@@ -3,12 +3,10 @@ package guru.qa.niffler.test.web;
 import guru.qa.niffler.model.*;
 import guru.qa.niffler.service.AuthUserDbClient;
 import guru.qa.niffler.service.SpendDbClient;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
-//@Disabled
 public class JdbcTest {
 
   @Test

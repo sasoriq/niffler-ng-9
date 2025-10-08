@@ -62,6 +62,7 @@ public class Databases {
     return xaTransaction(ISOLATION_LEVEL, actions);
   }
 
+  @SafeVarargs
   public static <T> T xaTransaction(Integer isolationLevel, XaFunction<T>... actions) {
     UserTransaction ut = new UserTransactionImp();
     try {
