@@ -64,7 +64,7 @@ public class AuthUserDbClient {
                                 },
                                 CFG.userdataJdbcUrl()
                     )
-                )
+                ), null
         );
     }
 }
