@@ -1,9 +1,6 @@
 package guru.qa.niffler.test.web;
 
-import guru.qa.niffler.model.CategoryJson;
-import guru.qa.niffler.model.CurrencyValues;
-import guru.qa.niffler.model.SpendJson;
-import guru.qa.niffler.model.UserJson;
+import guru.qa.niffler.model.*;
 import guru.qa.niffler.service.AuthUserDbClient;
 import guru.qa.niffler.service.SpendDbClient;
 import org.junit.jupiter.api.Disabled;
@@ -11,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 
-@Disabled
+//@Disabled
 public class JdbcTest {
 
   @Test
@@ -24,14 +21,14 @@ public class JdbcTest {
             new Date(),
             new CategoryJson(
                 null,
-                "cat-name-tx-2",
+                "cat-name-tx-" + System.currentTimeMillis(),
                 "duck",
                 false
             ),
             CurrencyValues.RUB,
             1000.0,
             "spend-name-tx",
-            null
+            "duck"
         )
     );
 
@@ -45,13 +42,14 @@ public class JdbcTest {
       UserJson user = authUserDbClient.createUser(
               new UserJson(
                      null,
-                     "duck",
+                     "duck_" + System.currentTimeMillis(),
                       "cat-user",
                       "catovich",
                       "catov",
                       CurrencyValues.RUB,
                       null,
-                      null
+                      null,
+                      FriendshipStatus.FRIEND
               )
       );
 
