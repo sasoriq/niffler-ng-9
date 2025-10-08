@@ -24,7 +24,7 @@ public class UserdataUserDaoJdbc implements UserdataUserDao {
     @Override
     public UserEntity create(UserEntity user) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO user (username, currency, firstname, surname, photo, photo_small, full_name)"
+                "INSERT INTO \"user\" (username, currency, firstname, surname, photo, photo_small, full_name)"
                 + "VALUES ( ?, ?, ?, ?, ?, ?, ? )",
                 PreparedStatement.RETURN_GENERATED_KEYS
         )) {
@@ -56,7 +56,7 @@ public class UserdataUserDaoJdbc implements UserdataUserDao {
     @Override
     public Optional<UserEntity> findById(UUID id) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT * FROM user WHERE id = ?"
+                "SELECT * FROM \"user\" WHERE id = ?"
         )) {
             ps.setObject(1, id);
 

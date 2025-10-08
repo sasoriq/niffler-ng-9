@@ -25,7 +25,7 @@ public class AuthAuthorityDaoJdbc implements AuthAuthorityDao {
     @Override
     public AuthorityEntity[] create(AuthorityEntity[] authorities) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO authority (user_id, authority)"
+                "INSERT INTO \"authority\" (user_id, authority)"
                 + "VALUES (?, ?)",
                 PreparedStatement.RETURN_GENERATED_KEYS
         )) {
@@ -56,7 +56,7 @@ public class AuthAuthorityDaoJdbc implements AuthAuthorityDao {
     @Override
     public Optional<AuthorityEntity> findById(UUID id) {
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT * FROM authority WHERE id = ?"
+                "SELECT * FROM \"authority\" WHERE id = ?"
         )) {
             ps.setObject(1, id);
             ps.execute();
