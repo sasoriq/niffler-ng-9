@@ -95,6 +95,25 @@ public class SpendDaoJdbc implements SpendDao {
   }
 
   @Override
+  public List<SpendEntity> findAll() {
+    try (PreparedStatement ps = connection.prepareStatement(
+            "SELECT * FROM \"spend\""
+    )) {
+      ps.execute();
+      List<SpendEntity> result = new ArrayList<>();
+      try (ResultSet rs = ps.getResultSet()) {
+        while (rs.next()) {
+          SpendEntity se = mapSpend(rs);
+          result.add(se);
+        }
+      }
+      return result;
+    } catch (SQLException e) {
+        throw new RuntimeException(e);
+    }
+  }
+
+  @Override
   public void deleteSpend(SpendEntity spend) {
       try (PreparedStatement ps = connection.prepareStatement(
               "DELETE FROM \"spend\" WHERE id = ? "

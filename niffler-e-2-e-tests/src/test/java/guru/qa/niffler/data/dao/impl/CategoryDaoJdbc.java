@@ -1,6 +1,5 @@
 package guru.qa.niffler.data.dao.impl;
 
-import guru.qa.niffler.config.Config;
 import guru.qa.niffler.data.dao.CategoryDao;
 import guru.qa.niffler.data.entity.spend.CategoryEntity;
 
@@ -115,27 +114,30 @@ public class CategoryDaoJdbc implements CategoryDao {
   }
 
   @Override
+  public List<CategoryEntity> findAll() {
+    try (PreparedStatement ps = connection.prepareStatement(
+            "SELECT * FROM \"category\""
+    )) {
+      ps.execute();
+      List<CategoryEntity> result = new ArrayList<>();
+      try (ResultSet rs = ps.getResultSet()) {
+        while (rs.next()) {
+          CategoryEntity ce = mapCategory(rs);
+          result.add(ce);
+        }
+      }
+      return result;
+    } catch (SQLException e) {
+        throw new RuntimeException(e);
+    }
+  }
+
+  @Override
   public void deleteCategory(CategoryEntity category) {
       try (PreparedStatement ps = connection.prepareStatement(
               "DELETE FROM \"category\" WHERE id = ? "
       )) {
         ps.setObject(1, category.getId());
-        ps.executeUpdate();
-      } catch (SQLException e) {
-        throw new RuntimeException(e);
-      }
-  }
-
-  @Override
-  public void updateCategory(CategoryEntity category) {
-      try (PreparedStatement ps = connection.prepareStatement(
-              "UPDATE \"category\" SET username = ?, name = ?, archived = ? WHERE id = ?"
-      )) {
-        ps.setString(1, category.getUsername());
-        ps.setString(2, category.getName());
-        ps.setBoolean(3, category.isArchived());
-        ps.setObject(4, category.getId());
-
         ps.executeUpdate();
       } catch (SQLException e) {
         throw new RuntimeException(e);

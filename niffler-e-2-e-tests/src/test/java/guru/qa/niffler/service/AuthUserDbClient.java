@@ -5,9 +5,8 @@ import guru.qa.niffler.data.Databases;
 import guru.qa.niffler.data.dao.impl.AuthAuthorityDaoJdbc;
 import guru.qa.niffler.data.dao.impl.AuthUserDaoJdbc;
 import guru.qa.niffler.data.dao.impl.UserdataUserDaoJdbc;
-import guru.qa.niffler.data.entity.auth.AuthUserEntity;
+import guru.qa.niffler.data.entity.auth.UserEntity;
 import guru.qa.niffler.data.entity.auth.AuthorityEntity;
-import guru.qa.niffler.data.entity.userdata.UserEntity;
 import guru.qa.niffler.model.Authority;
 import guru.qa.niffler.model.UserJson;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -28,7 +27,7 @@ public class AuthUserDbClient {
                 xaTransaction(
                     new Databases.XaFunction<>(
                             connection -> {
-                                AuthUserEntity authUserEntity = new AuthUserEntity();
+                                UserEntity authUserEntity = new UserEntity();
                                 authUserEntity.setUsername(user.username());
                                 authUserEntity.setPassword(pe.encode("12345"));
                                 authUserEntity.setEnabled(true);
@@ -53,7 +52,7 @@ public class AuthUserDbClient {
                     ),
                     new Databases.XaFunction<>(
                             connection -> {
-                                UserEntity userEntity = new UserEntity();
+                                guru.qa.niffler.data.entity.userdata.UserEntity userEntity = new guru.qa.niffler.data.entity.userdata.UserEntity();
                                 userEntity.setUsername(user.username());
                                 userEntity.setCurrency(user.currency());
                                 userEntity.setFirstname(user.firstname());
