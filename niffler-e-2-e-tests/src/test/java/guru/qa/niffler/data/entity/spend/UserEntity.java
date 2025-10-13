@@ -16,6 +16,6 @@ public class UserEntity implements Serializable {
     private String firstname;
     private String surname;
     private byte[] photo;
-    private byte[] photo_small;
-    private String full_name;
+    private byte[] photoSmall;
+    private String fullName;
 }

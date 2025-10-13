@@ -28,47 +28,26 @@ public class CategoryExtension implements
   public void beforeEach(ExtensionContext context)  {
       AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), User.class)
               .ifPresent(userAnno -> {
-                  if (ArrayUtils.isNotEmpty(userAnno.categories())) {
-                      Category categoryAnno = userAnno.categories()[0];
                       CategoryJson category = new CategoryJson(
                               null,
                               randomCategoryName(),
                               userAnno.username(),
-                              false
+                              true
                       );
 
                       CategoryJson created = spendDbClient.createCategory(category);
-                      if (categoryAnno.archived()) {
-                          CategoryJson archivedCategory = new CategoryJson(
-                                  created.id(),
-                                  created.name(),
-                                  created.username(),
-                                  true
-                          );
-                          spendDbClient.updateCategory(archivedCategory);
-                          created = archivedCategory;
-                      }
 
                       context.getStore(NAMESPACE).put(
                               context.getUniqueId(),
                               created
                       );
-                  }
               });
   }
 
   @Override
   public void afterTestExecution(ExtensionContext context) {
     CategoryJson category = context.getStore(NAMESPACE).get(context.getUniqueId(), CategoryJson.class);
-    if (!category.archived()) {
-      category = new CategoryJson(
-          category.id(),
-          category.name(),
-          category.username(),
-          true
-      );
-      spendDbClient.updateCategory(category);
-    }
+    if (category != null) spendDbClient.deleteCategory(category);
   }
 
   @Override

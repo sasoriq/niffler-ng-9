@@ -32,8 +32,8 @@ public class SpendDbClient {
     );
   }
 
-  public void updateCategory(CategoryJson category) {
+  public void deleteCategory(CategoryJson category) {
     CategoryEntity categoryEntity = CategoryEntity.fromJson(category);
-    categoryDao.updateCategory(categoryEntity);
+    categoryDao.deleteCategory(categoryEntity);
   }
 }

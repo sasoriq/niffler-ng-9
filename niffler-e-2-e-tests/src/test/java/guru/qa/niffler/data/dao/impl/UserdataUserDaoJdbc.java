@@ -31,8 +31,8 @@ public class UserdataUserDaoJdbc implements UserDao {
                 ps.setString(1, user.getFirstname());
                 ps.setString(1, user.getSurname());
                 ps.setObject(1, user.getPhoto());
-                ps.setObject(1, user.getPhoto_small());
-                ps.setString(1, user.getFull_name());
+                ps.setObject(1, user.getPhotoSmall());
+                ps.setString(1, user.getFullName());
 
                 ps.executeUpdate();
 
@@ -75,7 +75,7 @@ public class UserdataUserDaoJdbc implements UserDao {
     }
 
     @Override
-    public Optional<UserEntity> findByIUsername(String username) {
+    public Optional<UserEntity> findByUsername(String username) {
         try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
             try (PreparedStatement ps = connection.prepareStatement(
                     "SELECT * FROM user WHERE username = ?"
@@ -115,9 +115,9 @@ public class UserdataUserDaoJdbc implements UserDao {
         ue.setId(rs.getObject("id", UUID.class));
         ue.setCurrency(rs.getObject("currency", CurrencyValues.class));
         ue.setFirstname(rs.getString("firstname"));
-        ue.setPhoto(rs.getObject("photo", byte[].class));
-        ue.setPhoto_small(rs.getObject("photo_small", byte[].class));
-        ue.setFull_name(rs.getString("full_name"));
+        ue.setPhoto(rs.getBytes("photo"));
+        ue.setPhotoSmall(rs.getBytes("photo_small"));
+        ue.setFullName(rs.getString("full_name"));
         return ue;
     }
 }

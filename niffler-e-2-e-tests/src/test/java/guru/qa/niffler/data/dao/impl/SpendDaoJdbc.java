@@ -3,6 +3,7 @@ package guru.qa.niffler.data.dao.impl;
 import guru.qa.niffler.config.Config;
 import guru.qa.niffler.data.Databases;
 import guru.qa.niffler.data.dao.SpendDao;
+import guru.qa.niffler.data.entity.spend.CategoryEntity;
 import guru.qa.niffler.data.entity.spend.SpendEntity;
 import guru.qa.niffler.model.CurrencyValues;
 
@@ -57,7 +58,11 @@ public class SpendDaoJdbc implements SpendDao {
   public Optional<SpendEntity> findSpendById(UUID id) {
     try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
-              "SELECT * FROM spend WHERE id = ? "
+              "SELECT s.id AS s_id, s.username AS s_username, s.spend_date AS s_spend_date," +
+                      "s.currency AS s_currency, s.amount AS s_amount, s.description AS s_description," +
+                      "s.category_id AS s_category_id, c.id AS c_id, c.username AS c_username," +
+                      "c.name AS c_name, c.archived AS c_archived " +
+                      "FROM spend s LEFT JOIN category c ON c.id = s.category_id WHERE s.id = ? "
       )) {
         ps.setObject(1, id);
         ps.execute();
@@ -80,7 +85,11 @@ public class SpendDaoJdbc implements SpendDao {
   public List<SpendEntity> findAllByUsername(String username) {
     try (Connection connection = Databases.connection(CFG.spendJdbcUrl())) {
       try (PreparedStatement ps = connection.prepareStatement(
-              "SELECT * FROM spend WHERE username = ? "
+              "SELECT s.id AS s_id, s.username AS s_username, s.spend_date AS s_spend_date," +
+                      "s.currency AS s_currency, s.amount AS s_amount, s.description AS s_description," +
+                      "s.category_id AS s_category_id, c.id AS c_id, c.username AS c_username," +
+                      "c.name AS c_name, c.archived AS c_archived " +
+                      "FROM spend s LEFT JOIN category c ON c.id = s.category_id WHERE s.username = ? "
       )) {
         ps.setObject(1, username);
         ps.execute();
@@ -113,13 +122,26 @@ public class SpendDaoJdbc implements SpendDao {
   }
 
   private SpendEntity mapSpend(ResultSet rs) throws SQLException {
-    SpendEntity se = new SpendEntity();
-    se.setId(rs.getObject("id", UUID.class));
-    se.setUsername(rs.getString("username"));
-    se.setSpendDate(rs.getDate("spend_date"));
-    se.setCurrency(CurrencyValues.valueOf(rs.getString("currency")));
-    se.setAmount(rs.getDouble("amount"));
-    se.setDescription("description");
-    return se;
+      SpendEntity se = new SpendEntity();
+      se.setId(rs.getObject("s_id", UUID.class));
+      se.setUsername(rs.getString("s_username"));
+      se.setSpendDate(rs.getDate("s_spend_date"));
+      se.setCurrency(CurrencyValues.valueOf(rs.getString("s_currency")));
+      se.setAmount(rs.getDouble("s_amount"));
+      se.setDescription(rs.getString("s_description"));
+
+      final UUID categoryId = rs.getObject("s_category_id", UUID.class);
+      if (categoryId != null) {
+        CategoryEntity ce = new CategoryEntity();
+        ce.setId(rs.getObject("c_id", UUID.class));
+        ce.setName(rs.getString("c_name"));
+        ce.setUsername(rs.getString("c_username"));
+        ce.setArchived(rs.getBoolean("c_archived"));
+        se.setCategory(ce);
+      } else {
+        se.setCategory(null);
+      }
+
+      return se;
   }
 }
