@@ -70,18 +70,19 @@ public class SpendingExtension implements BeforeEachCallback, ParameterResolver 
   }
 
   @Override
-  public SpendJson resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
-    return createdSpending();
-  }
-
-  public static SpendJson createdSpending() {
-    final ExtensionContext methodContext = context();
-    return methodContext.getStore(NAMESPACE)
-        .get(methodContext.getUniqueId(), SpendJson.class);
+  public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
+      return parameterContext.getParameter().getType().isAssignableFrom(List.class);
   }
 
   @Override
-  public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
-      return parameterContext.getParameter().getType().isAssignableFrom(SpendJson.class);
+  public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
+      return createdSpendings();
+  }
+
+  @SuppressWarnings("unchecked")
+  public static List<SpendJson> createdSpendings() {
+    final ExtensionContext methodContext = context();
+    return (List<SpendJson>) methodContext.getStore(NAMESPACE)
+        .get(methodContext.getUniqueId(), List.class);
   }
 }

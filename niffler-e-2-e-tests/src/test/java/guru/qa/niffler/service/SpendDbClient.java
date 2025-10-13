@@ -39,12 +39,12 @@ public class SpendDbClient {
     );
   }
 
-  public void updateCategory(CategoryJson category) {
-    transaction(connection -> {
-        CategoryEntity categoryEntity = CategoryEntity.fromJson(category);
-        new CategoryDaoJdbc(connection).updateCategory(categoryEntity);
-            },
-            CFG.spendJdbcUrl()
-    );
+  public void deleteCategory(CategoryJson category) {
+      transaction(connection -> {
+                  CategoryEntity categoryEntity = CategoryEntity.fromJson(category);
+                  new CategoryDaoJdbc(connection).deleteCategory(categoryEntity);
+              },
+              CFG.spendJdbcUrl()
+      );
   }
 }

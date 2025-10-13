@@ -39,26 +39,4 @@ public class SpendingTest {
         .save()
         .checkThatTableContainsSpending(newDescription);
   }
-
-  @Test
-  void daoTest() {
-    SpendDbClient spendDbClient = new SpendDbClient();
-    SpendJson spend = spendDbClient.createSpend(
-            new SpendJson(
-                    null,
-                    new Date(),
-                    new CategoryJson(
-                            null,
-                            "testest2",
-                            "duck",
-                            false
-                    ),
-                    CurrencyValues.RUB,
-                    100.0,
-                    "testets",
-                    "duck"
-            )
-    );
-    System.out.println(spend);
-  }
 }
