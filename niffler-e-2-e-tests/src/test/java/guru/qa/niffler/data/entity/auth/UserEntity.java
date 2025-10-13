@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @Getter
 @Setter
-public class AuthUserEntity implements Serializable {
+public class UserEntity implements Serializable {
   private UUID id;
   private String username;
   private String password;

@@ -1,12 +1,14 @@
 package guru.qa.niffler.data.dao.impl;
 
 import guru.qa.niffler.data.dao.AuthUserDao;
-import guru.qa.niffler.data.entity.auth.AuthUserEntity;
+import guru.qa.niffler.data.entity.auth.UserEntity;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,7 +21,7 @@ public class AuthUserDaoJdbc implements AuthUserDao {
     }
 
     @Override
-    public AuthUserEntity create(AuthUserEntity authUser) {
+    public UserEntity create(UserEntity authUser) {
         try (PreparedStatement ps = connection.prepareStatement(
                 "INSERT INTO \"user\" (username, password, enabled, account_non_expired, account_non_locked, credentials_non_expired)"
                 + "VALUES ( ?, ?, ?, ?, ?, ?)",
@@ -50,7 +52,7 @@ public class AuthUserDaoJdbc implements AuthUserDao {
     }
 
     @Override
-    public Optional<AuthUserEntity> findById(UUID id) {
+    public Optional<UserEntity> findById(UUID id) {
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT * FROM \"user\" WHERE id = ?"
         )) {
@@ -59,7 +61,7 @@ public class AuthUserDaoJdbc implements AuthUserDao {
 
             try (ResultSet rs = ps.getResultSet()) {
                 if (rs.next()) {
-                    AuthUserEntity aue = mapUser(rs);
+                    UserEntity aue = mapUser(rs);
                     return Optional.of(aue);
                 } else {
                     return Optional.empty();
@@ -70,8 +72,27 @@ public class AuthUserDaoJdbc implements AuthUserDao {
         }
     }
 
-    private AuthUserEntity mapUser(ResultSet rs) throws SQLException {
-        AuthUserEntity aue = new AuthUserEntity();
+    @Override
+    public List<UserEntity> findAll() {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT * from \"user\""
+        )) {
+            ps.execute();
+            List<UserEntity> result = new ArrayList<>();
+            try (ResultSet rs = ps.getResultSet()) {
+                while (rs.next()) {
+                    UserEntity aue = mapUser(rs);
+                    result.add(aue);
+                }
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private UserEntity mapUser(ResultSet rs) throws SQLException {
+        UserEntity aue = new UserEntity();
         aue.setId(rs.getObject("id", UUID.class));
         aue.setUsername(rs.getString("username"));
         aue.setPassword(rs.getString("password"));

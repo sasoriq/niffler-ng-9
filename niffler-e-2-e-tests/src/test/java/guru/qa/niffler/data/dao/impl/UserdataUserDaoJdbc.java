@@ -8,6 +8,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -62,15 +64,7 @@ public class UserdataUserDaoJdbc implements UserdataUserDao {
             ps.execute();
             try (ResultSet rs = ps.getResultSet()) {
                 if (rs.next()) {
-                    UserEntity ue = new UserEntity();
-                    ue.setId(rs.getObject("id", UUID.class));
-                    ue.setUsername(rs.getString("username"));
-                    ue.setCurrency(rs.getObject("currency", CurrencyValues.class));
-                    ue.setFirstname(rs.getString("firstname"));
-                    ue.setSurname(rs.getString("surname"));
-                    ue.setPhoto(rs.getObject("photo", byte[].class));
-                    ue.setPhotoSmall(rs.getObject("photo_small", byte[].class));
-                    ue.setFullName(rs.getString("full_name"));
+                    UserEntity ue = mapUser(rs);
                     return Optional.of(ue);
                 } else {
                     return Optional.empty();
@@ -79,5 +73,37 @@ public class UserdataUserDaoJdbc implements UserdataUserDao {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public List<UserEntity> findAll() {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT * from \"user\""
+        )) {
+            ps.execute();
+            List<UserEntity> result = new ArrayList<>();
+            try (ResultSet rs = ps.getResultSet()) {
+                while (rs.next()) {
+                    UserEntity aue = mapUser(rs);
+                    result.add(aue);
+                }
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private UserEntity mapUser(ResultSet rs) throws SQLException {
+        UserEntity ue = new UserEntity();
+        ue.setId(rs.getObject("id", UUID.class));
+        ue.setUsername(rs.getString("username"));
+        ue.setCurrency(rs.getObject("currency", CurrencyValues.class));
+        ue.setFirstname(rs.getString("firstname"));
+        ue.setSurname(rs.getString("surname"));
+        ue.setPhoto(rs.getObject("photo", byte[].class));
+        ue.setPhotoSmall(rs.getObject("photo_small", byte[].class));
+        ue.setFullName(rs.getString("full_name"));
+        return ue;
     }
 }

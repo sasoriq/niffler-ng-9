@@ -53,4 +53,23 @@ public class JdbcTest {
 
       System.out.println(user);
   }
+
+  @Test
+  void springJdbcTest() {
+    AuthUserDbClient usersDbClient = new AuthUserDbClient();
+    UserJson user = usersDbClient.createUser(
+        new UserJson(
+            null,
+            "valentin-5",
+            null,
+            null,
+            null,
+            CurrencyValues.RUB,
+            null,
+            null,
+            null
+        )
+    );
+    System.out.println(user);
+  }
 }
