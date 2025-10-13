@@ -23,7 +23,7 @@ public class UserdataUserEntityRowMapper implements RowMapper<UserEntity> {
     result.setCurrency(CurrencyValues.valueOf(rs.getString("currency")));
     result.setFirstname(rs.getString("firstname"));
     result.setSurname(rs.getString("surname"));
-    result.setFullname(rs.getString("full_name"));
+    result.setFullName(rs.getString("full_name"));
     result.setPhoto(rs.getBytes("photo"));
     result.setPhotoSmall(rs.getBytes("photo_small"));
     return result;

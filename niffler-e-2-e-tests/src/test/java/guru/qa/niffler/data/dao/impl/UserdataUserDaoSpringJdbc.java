@@ -37,7 +37,7 @@ public class UserdataUserDaoSpringJdbc implements UserdataUserDao {
       ps.setString(4, user.getSurname());
       ps.setBytes(5, user.getPhoto());
       ps.setBytes(6, user.getPhotoSmall());
-      ps.setString(7, user.getFullname());
+      ps.setString(7, user.getFullName());
       return ps;
     }, kh);
 
