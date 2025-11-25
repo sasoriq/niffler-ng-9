@@ -1,10 +1,10 @@
 package guru.qa.niffler.data.dao.impl;
 
+import guru.qa.niffler.config.Config;
 import guru.qa.niffler.data.dao.UserdataUserDao;
-import guru.qa.niffler.data.entity.userdata.UserEntity;
+import guru.qa.niffler.data.entity.userdata.UdUserEntity;
 import guru.qa.niffler.model.CurrencyValues;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -13,58 +13,44 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static guru.qa.niffler.data.tpl.Connections.holder;
+
 public class UserdataUserDaoJdbc implements UserdataUserDao {
 
-    private final Connection connection;
+  private static final Config CFG = Config.getInstance();
 
-    public UserdataUserDaoJdbc(Connection connection) {
-        this.connection = connection;
-    }
-
-    @Override
-    public UserEntity create(UserEntity user) {
-        try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO \"user\" (username, currency, firstname, surname, photo, photo_small, full_name)"
-                + "VALUES ( ?, ?, ?, ?, ?, ?, ? )",
-                PreparedStatement.RETURN_GENERATED_KEYS
-        )) {
-            ps.setString(1, user.getUsername());
-            ps.setString(2, user.getCurrency().name());
-            ps.setString(3, user.getFirstname());
-            ps.setString(4, user.getSurname());
-            ps.setObject(5, user.getPhoto());
-            ps.setObject(6, user.getPhotoSmall());
-            ps.setString(7, user.getFullName());
-
-            ps.executeUpdate();
-
-            final UUID generatedKeys;
-            try (ResultSet rs = ps.getGeneratedKeys()) {
-                if (rs.next()) {
-                    generatedKeys = rs.getObject("id", UUID.class);
-                } else {
-                    throw new SQLException("Can`t find id in ResultSet");
-                }
-                user.setId(generatedKeys);
-                return user;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+  @Override
+  public UdUserEntity create(UdUserEntity user) {
+    try (PreparedStatement ps = holder(CFG.userdataJdbcUrl()).connection().prepareStatement(
+        "INSERT INTO \"user\" (username, currency) VALUES (?, ?)",
+        PreparedStatement.RETURN_GENERATED_KEYS)) {
+      ps.setString(1, user.getUsername());
+      ps.setString(2, user.getCurrency().name());
+      ps.executeUpdate();
+      final UUID generatedUserId;
+      try (ResultSet rs = ps.getGeneratedKeys()) {
+        if (rs.next()) {
+          generatedUserId = rs.getObject("id", UUID.class);
+        } else {
+          throw new IllegalStateException("Can`t find id in ResultSet");
         }
+      }
+      user.setId(generatedUserId);
+      return user;
+    } catch (SQLException e) {
+      throw new RuntimeException(e);
     }
+  }
 
-
-    @Override
-    public Optional<UserEntity> findById(UUID id) {
-        try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT * FROM \"user\" WHERE id = ?"
-        )) {
-            ps.setObject(1, id);
+  @Override
+  public Optional<UdUserEntity> findById(UUID id) {
+    try (PreparedStatement ps = holder(CFG.userdataJdbcUrl()).connection().prepareStatement("SELECT * FROM \"user\" WHERE id = ? ")) {
+      ps.setObject(1, id);
 
             ps.execute();
             try (ResultSet rs = ps.getResultSet()) {
                 if (rs.next()) {
-                    UserEntity ue = mapUser(rs);
+                    UdUserEntity ue = mapUser(rs);
                     return Optional.of(ue);
                 } else {
                     return Optional.empty();
@@ -76,15 +62,15 @@ public class UserdataUserDaoJdbc implements UserdataUserDao {
     }
 
     @Override
-    public List<UserEntity> findAll() {
-        try (PreparedStatement ps = connection.prepareStatement(
+    public List<UdUserEntity> findAll() {
+        try (PreparedStatement ps = holder(CFG.userdataJdbcUrl()).connection().prepareStatement(
                 "SELECT * from \"user\""
         )) {
             ps.execute();
-            List<UserEntity> result = new ArrayList<>();
+            List<UdUserEntity> result = new ArrayList<>();
             try (ResultSet rs = ps.getResultSet()) {
                 while (rs.next()) {
-                    UserEntity aue = mapUser(rs);
+                    UdUserEntity aue = mapUser(rs);
                     result.add(aue);
                 }
             }
@@ -94,8 +80,8 @@ public class UserdataUserDaoJdbc implements UserdataUserDao {
         }
     }
 
-    private UserEntity mapUser(ResultSet rs) throws SQLException {
-        UserEntity ue = new UserEntity();
+    private UdUserEntity mapUser(ResultSet rs) throws SQLException {
+        UdUserEntity ue = new UdUserEntity();
         ue.setId(rs.getObject("id", UUID.class));
         ue.setUsername(rs.getString("username"));
         ue.setCurrency(rs.getObject("currency", CurrencyValues.class));
