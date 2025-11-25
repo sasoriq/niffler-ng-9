@@ -17,8 +17,8 @@ public class AuthAuthorityDaoSpringJdbc implements AuthAuthorityDao {
   private static final Config CFG = Config.getInstance();
 
   @Override
-  public void create(AuthorityEntity... authority) {
-    JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.authJdbcUrl()));
+  public void create(AuthorityEntity[] authority) {
+      JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.authJdbcUrl()));
     jdbcTemplate.batchUpdate(
         "INSERT INTO authority (user_id, authority) VALUES (? , ?)",
         new BatchPreparedStatementSetter() {

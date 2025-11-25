@@ -39,12 +39,12 @@ public class JdbcTest {
   }
 
   @Test
-  void xaTxTest() {
+  void createUserChainedSpringTest() {
     UsersDbClient usersDbClient = new UsersDbClient();
-    UserJson user = usersDbClient.createUser(
+    UserJson user = usersDbClient.createUserSpringChained(
         new UserJson(
             null,
-            "valentin-4",
+            null,
             null,
             null,
             null,
@@ -56,4 +56,31 @@ public class JdbcTest {
     );
     System.out.println(user);
   }
+
+/* при userId = null (AuthorityEntity) отсутствует вставка информации о пользователе в таблицы auth.user, auth.authority, userdata.user
+*  при userName = null (UdUserEntity) отсутствует вставка информации о пользователе в таблицы auth.user, auth.authority, userdata.user */
+
+  @Test
+  void createUserChainedJdbcTest() {
+    UsersDbClient usersDbClient = new UsersDbClient();
+    UserJson user = usersDbClient.createUserJdbcChained(
+            new UserJson(
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    CurrencyValues.RUB,
+                    null,
+                    null,
+                    null
+            )
+    );
+    System.out.println(user);
+  }
+
+  /* при userId = null (AuthorityEntity) в таблицу auth.user произошла вставка информации о пользователе,
+  в таблицы auth.authority, userdata.user вставка не произошла
+  при userName = null (UdUserEntity) в таблицы auth.user и auth.authority произошла вставка информации о пользователе,
+  в таблицу userdata.user вставка не произошла */
 }
