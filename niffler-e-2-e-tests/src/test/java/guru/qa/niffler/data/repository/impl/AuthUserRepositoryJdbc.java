@@ -62,6 +62,24 @@ public class AuthUserRepositoryJdbc implements AuthUserRepository {
   }
 
   @Override
+  public AuthUserEntity update(AuthUserEntity user) {
+    try (PreparedStatement ps = holder(URL).connection().prepareStatement(
+            "UPDATE \"user\" SET enabled = ?, account_non_expired = ?, account_non_locked = ?, credentials_non_expired = ? WHERE id = ?"
+    )) {
+      ps.setBoolean(1, user.getEnabled());
+      ps.setBoolean(2, user.getAccountNonExpired());
+      ps.setBoolean(3, user.getAccountNonLocked());
+      ps.setBoolean(4, user.getCredentialsNonExpired());
+      ps.setObject(5, user.getId());
+      ps.executeUpdate();
+
+    } catch (SQLException e) {
+      throw new RuntimeException(e);
+    }
+    return user;
+  }
+
+  @Override
   public Optional<AuthUserEntity> findById(UUID id) {
     try (PreparedStatement ps = holder(URL).connection().prepareStatement(
         "select * from \"user\" u join authority a on u.id = a.user_id where u.id = ?"
@@ -126,6 +144,20 @@ public class AuthUserRepositoryJdbc implements AuthUserRepository {
           return Optional.of(user);
         }
       }
+    } catch (SQLException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  @Override
+  public void removeUser(AuthUserEntity user) {
+    try (PreparedStatement ps = holder(URL).connection().prepareStatement(
+            "DELETE FROM \"user\" WHERE id = ?"
+    )) {
+      // TODO: узнать, настроен ли FK
+      ps.setObject(1, user.getId());
+      ps.executeUpdate();
+
     } catch (SQLException e) {
       throw new RuntimeException(e);
     }

@@ -27,6 +27,11 @@ public class UserdataUserRepositoryHibernate implements UserdataUserRepository {
   }
 
   @Override
+  public UdUserEntity update(UdUserEntity user) {
+    return entityManager.merge(user);
+  }
+
+  @Override
   public Optional<UdUserEntity> findById(UUID id) {
     return Optional.ofNullable(
         entityManager.find(UdUserEntity.class, id)
@@ -35,7 +40,8 @@ public class UserdataUserRepositoryHibernate implements UserdataUserRepository {
 
   @Override
   public List<UdUserEntity> findAll() {
-    return List.of();
+    return entityManager.createQuery("select u from UdUserEntity u", UdUserEntity.class)
+            .getResultList();
   }
 
   @Override
@@ -52,13 +58,7 @@ public class UserdataUserRepositoryHibernate implements UserdataUserRepository {
   }
 
   @Override
-  public void addIncomeInvitation(UdUserEntity requester, UdUserEntity addressee) {
-    entityManager.joinTransaction();
-    addressee.addFriends(FriendshipStatus.PENDING, requester);
-  }
-
-  @Override
-  public void addOutcomeInvitation(UdUserEntity requester, UdUserEntity addressee) {
+  public void sendInvitation(UdUserEntity requester, UdUserEntity addressee) {
     entityManager.joinTransaction();
     requester.addFriends(FriendshipStatus.PENDING, addressee);
   }
@@ -68,5 +68,10 @@ public class UserdataUserRepositoryHibernate implements UserdataUserRepository {
     entityManager.joinTransaction();
     requester.addFriends(FriendshipStatus.ACCEPTED, addressee);
     addressee.addFriends(FriendshipStatus.ACCEPTED, requester);
+  }
+
+  @Override
+  public void removeUser(UdUserEntity user) {
+    entityManager.remove(user);
   }
 }

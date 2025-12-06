@@ -10,15 +10,17 @@ import java.util.UUID;
 public interface UserdataUserRepository {
     UdUserEntity create(UdUserEntity user);
 
+    UdUserEntity update(UdUserEntity user);
+
     Optional<UdUserEntity> findById(UUID id);
 
     List<UdUserEntity> findAll();
 
     Optional<UdUserEntity> findByUsername(String username);
 
-    void addIncomeInvitation(UdUserEntity requester, UdUserEntity addressee);
-
-    void addOutcomeInvitation(UdUserEntity requester, UdUserEntity addressee);
+    void sendInvitation(UdUserEntity requester, UdUserEntity addressee);
 
     void addFriend(UdUserEntity requester, UdUserEntity addressee);
+
+    void removeUser(UdUserEntity user);
 }

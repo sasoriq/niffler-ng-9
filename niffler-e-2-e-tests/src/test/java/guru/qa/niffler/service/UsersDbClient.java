@@ -23,7 +23,7 @@ import java.util.Arrays;
 import static utils.RandomDataUtils.randomUsername;
 
 
-public class UsersDbClient {
+public class UsersDbClient implements UsersClient {
 
   private static final Config CFG = Config.getInstance();
   private static final PasswordEncoder pe = PasswordEncoderFactories.createDelegatingPasswordEncoder();
@@ -54,7 +54,7 @@ public class UsersDbClient {
     );
   }
 
-  public void addIncomeInvitation(UserJson targetUser, int count) {
+  public void createIncomeInvitations(UserJson targetUser, int count) {
     if (count > 0) {
         UdUserEntity targetEntity = userdataUserRepository.findById(
           targetUser.id()
@@ -66,7 +66,7 @@ public class UsersDbClient {
               AuthUserEntity authUser = authUserEntity(username, "12345");
               authUserRepository.create(authUser);
               UdUserEntity adressee = userdataUserRepository.create(userEntity(username));
-              userdataUserRepository.addIncomeInvitation(targetEntity, adressee);
+              userdataUserRepository.sendInvitation(targetEntity, adressee);
               return null;
             }
         );
@@ -74,7 +74,7 @@ public class UsersDbClient {
     }
   }
 
-  public void addOutcomeInvitation(UserJson targetUser, int count) {
+  public void createOutcomeInvitations(UserJson targetUser, int count) {
     if (count > 0) {
           UdUserEntity targetEntity = userdataUserRepository.findById(
           targetUser.id()
@@ -85,8 +85,8 @@ public class UsersDbClient {
               String username = randomUsername();
               AuthUserEntity authUser = authUserEntity(username, "12345");
               authUserRepository.create(authUser);
-              UdUserEntity adressee = userdataUserRepository.create(userEntity(username));
-              userdataUserRepository.addOutcomeInvitation(targetEntity, adressee);
+              UdUserEntity requester = userdataUserRepository.create(userEntity(username));
+              userdataUserRepository.sendInvitation(requester, targetEntity);
               return null;
             }
         );
@@ -94,8 +94,24 @@ public class UsersDbClient {
     }
   }
 
-  void addFriend(UserJson targetUser, int count) {
+  public void createFriends(UserJson targetUser, int count) {
+    if (count > 0) {
+        UdUserEntity targetEntity = userdataUserRepository.findById(
+                targetUser.id()
+        ).orElseThrow();
 
+        for (int i = 0; i < count; i++) {
+            xaTransactionTemplate.execute(() -> {
+                String username = randomUsername();
+                AuthUserEntity authUser = authUserEntity(username, "12345");
+                authUserRepository.create(authUser);
+                UdUserEntity addressee = userdataUserRepository.create(userEntity(username));
+                userdataUserRepository.addFriend(targetEntity, addressee);
+                return null;
+            }
+            );
+        }
+    }
   }
 
   private UdUserEntity userEntity(String username) {

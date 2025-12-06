@@ -47,6 +47,25 @@ public class UserdataUserRepositorySpringJdbc implements UserdataUserRepository 
   }
 
   @Override
+  public UdUserEntity update(UdUserEntity user) {
+    JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.userdataJdbcUrl()));
+    jdbcTemplate.update(con -> {
+      PreparedStatement ps = con.prepareStatement(
+              "UPDATE \"user\" SET currency = ?, firstname = ?, surname = ?, photo = ?, photo_small = ?, full_name = ? WHERE id = ?"
+      );
+      ps.setString(1, user.getCurrency().name());
+      ps.setString(2, user.getFirstname());
+      ps.setString(3, user.getSurname());
+      ps.setBytes(4, user.getPhoto());
+      ps.setBytes(5, user.getPhotoSmall());
+      ps.setString(6, user.getFullName());
+      ps.setObject(7, user.getId());
+      return ps;
+    });
+    return user;
+  }
+
+  @Override
   public Optional<UdUserEntity> findById(UUID id) {
     JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.userdataJdbcUrl()));
     return Optional.ofNullable(
@@ -62,13 +81,25 @@ public class UserdataUserRepositorySpringJdbc implements UserdataUserRepository 
   public List<UdUserEntity> findAll() {
     JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.userdataJdbcUrl()));
     return jdbcTemplate.query(
-            "SELECT * FROM \"spend\"",
+            "SELECT * FROM \"user\"",
             UserdataUserEntityRowMapper.instance
     );
   }
 
   @Override
-  public void addIncomeInvitation(UdUserEntity requester, UdUserEntity addressee) {
+  public Optional<UdUserEntity> findByUsername(String username) {
+    JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.userdataJdbcUrl()));
+    return Optional.ofNullable(
+            jdbcTemplate.queryForObject(
+            "SELECT * FROM \"user\" WHERE username = ?",
+                    UserdataUserEntityRowMapper.instance,
+                    username
+            )
+    );
+  }
+
+  @Override
+  public void sendInvitation(UdUserEntity requester, UdUserEntity addressee) {
     JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.userdataJdbcUrl()));
     jdbcTemplate.update(con -> {
       PreparedStatement ps = con.prepareStatement(
@@ -76,21 +107,6 @@ public class UserdataUserRepositorySpringJdbc implements UserdataUserRepository 
       );
       ps.setObject(1, requester.getId());
       ps.setObject(2, addressee.getId());
-      ps.setString(3, FriendshipStatus.PENDING.name());
-      ps.setDate(4, new Date(System.currentTimeMillis()));
-      return ps;
-    });
-  }
-
-  @Override
-  public void addOutcomeInvitation(UdUserEntity requester, UdUserEntity addressee) {
-    JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.userdataJdbcUrl()));
-    jdbcTemplate.update(con -> {
-      PreparedStatement ps = con.prepareStatement(
-              "INSERT INTO \"friendship\" (requester_id, addressee_id, status, created_date) VALUES (?, ?, ?)"
-      );
-      ps.setObject(1, addressee.getId());
-      ps.setObject(2, requester.getId());
       ps.setString(3, FriendshipStatus.PENDING.name());
       ps.setDate(4, new Date(System.currentTimeMillis()));
       return ps;
@@ -118,6 +134,16 @@ public class UserdataUserRepositorySpringJdbc implements UserdataUserRepository 
       ps.setObject(1, FriendshipStatus.ACCEPTED.name());
       ps.setObject(2, requester.getId());
       ps.setObject(3, addressee.getId());
+      return ps;
+    });
+  }
+
+  @Override
+  public void removeUser(UdUserEntity user) {
+    JdbcTemplate jdbcTemplate = new JdbcTemplate(DataSources.dataSource(CFG.userdataJdbcUrl()));
+    jdbcTemplate.update(con -> {
+      PreparedStatement ps = con.prepareStatement("DELETE FROM \"user\" WHERE id = ?");
+      ps.setObject(1, user.getId());
       return ps;
     });
   }
